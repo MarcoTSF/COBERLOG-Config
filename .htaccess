@@ -1,0 +1,75 @@
+# ----------------------------------------
+# 🔧 CONFIGURAÇÕES DE REESCRITA
+# ----------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # 🔒 Redireciona todo o tráfego HTTP para HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # 🚀 Remove o acesso direto ao index.html (URLs mais limpas)
+  RewriteRule ^index\.html$ - [L]
+
+  # ⚙️ Fallback para SPA (React/Vite) - redireciona rotas para index.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# ----------------------------------------
+# 🚀 CACHE DE CONTEÚDO (PERFORMANCE)
+# ----------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+
+  # HTML - não cacheia (para garantir atualização rápida)
+  ExpiresByType text/html "access plus 0 seconds"
+
+  # Arquivos estáticos - cache longo (1 ano)
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType application/json "access plus 1 year"
+  ExpiresByType image/* "access plus 1 year"
+  ExpiresByType font/* "access plus 1 year"
+  ExpiresByType video/* "access plus 1 year"
+  ExpiresDefault "access plus 1 month"
+</IfModule>
+
+
+# ----------------------------------------
+# 🛡️ CABEÇALHOS DE SEGURANÇA
+# ----------------------------------------
+<IfModule mod_headers.c>
+  # Impede carregamento em iframes externos
+  Header always append X-Frame-Options SAMEORIGIN
+
+  # Protege contra ataques XSS
+  Header set X-XSS-Protection "1; mode=block"
+
+  # Impede leitura indevida de MIME types
+  Header set X-Content-Type-Options nosniff
+
+  # Controle de cache no navegador
+  Header set Cache-Control "max-age=31536000, public"
+
+  # Política básica de segurança de conteúdo (ajuste se usar recursos externos)
+  Header set Content-Security-Policy "default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval';"
+
+  # Impede que o navegador envie referrers completos (protege privacidade)
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Política de permissões (bloqueia APIs desnecessárias)
+  Header set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+</IfModule>
+
+# ----------------------------------------
+# 🧱 DEFINIÇÃO DO PHP PADRÃO (GERADO PELO CPANEL)
+# ----------------------------------------
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php82” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82___lsphp .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
